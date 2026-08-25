@@ -80,7 +80,7 @@ emits a job the scheduler picks up, and results land in the morning brief.
 
 ## 6. The estate registry
 
-`projects.json` (path via `JARVIS_PROJECTS`) lists the repos Jarvis may reason over — the
+`projects.json` at the repo root (or via `JARVIS_PROJECTS_FILE`) lists the repos Jarvis may reason over — the
 night shift, estate sweep, and repo skills all read it:
 
 ```json
@@ -90,7 +90,7 @@ night shift, estate sweep, and repo skills all read it:
 ```
 
 `"jira": "PROJ"` maps Jira ticket keys (PROJ-123) to the repo so ticket-watcher draft plans
-run grounded in the actual code.
+run grounded in the actual code. **Full guide with multi-repo examples: [ONBOARDING.md](ONBOARDING.md).**
 
 ## 7. Optional integrations
 

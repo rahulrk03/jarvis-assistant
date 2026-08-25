@@ -58,6 +58,11 @@ cd web && npm run dev                                # the UI → http://localho
 
 Open http://localhost:3100 — Jarvis boots, greets you, and you're talking.
 
+> **Prefer a guided setup?** This repo ships a [CLAUDE.md](CLAUDE.md): open
+> [Claude Code](https://claude.com/claude-code) here and say **"set me up"** — Claude runs
+> the install, walks you through `.env`, and onboards your repos interactively. Later,
+> "onboard my repos" or "add a skill" work the same way.
+
 - **Tests**: `.venv/bin/python -m pytest tests/` (hermetic — no network, no credentials).
 - **Desktop app**: see [SETUP.md](SETUP.md#desktop-app) (Tauri shell + frozen bridge sidecar).
 - **Voice**: see [SETUP.md](SETUP.md#voice-free-and-fully-local) (Piper + whisper.cpp, both free).
@@ -86,13 +91,14 @@ The important ones:
 | `JARVIS_WORKSPACE` | The assistant's personal working directory (default `~/jarvis-workspace`) |
 | `JARVIS_MODEL` | Default model (or use the UI's Auto tiering) |
 | `JARVIS_MAX_USD` | Per-run cost ceiling (`0` = uncapped for local use) |
-| `JARVIS_PROJECTS` | Path to your `projects.json` estate registry (see `projects.json.example`) |
+| `JARVIS_PROJECTS_FILE` | Estate registry path (default `./projects.json`; see ONBOARDING.md) |
 | `ATLASSIAN_URL` / `ATLASSIAN_USERNAME` / `ATLASSIAN_API_TOKEN` | Enables the Jira ticket watcher + triage |
 | `GITHUB_TOKEN` | Lets write skills push branches and open PRs |
 | `JARVIS_STT_HINTS` | Comma-separated domain words to bias local speech recognition |
 
 ## Documentation
 
+- [ONBOARDING.md](ONBOARDING.md) — register your repos: the estate, Jira mapping, PR access, multi-repo examples
 - [SETUP.md](SETUP.md) — full install: bridge, UI, desktop app, voice, scheduler, launchd
 - [SKILLS.md](SKILLS.md) — the skill system: SKILL.md format, Profiles, safety fields, examples
 - [ARCHITECTURE.md](ARCHITECTURE.md) — how the pieces fit: bridge, gate, scheduler, memory, Twin modules

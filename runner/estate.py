@@ -27,7 +27,7 @@ log = logging.getLogger("jarvis.bridge")
 _REPO_ROOT = Path(os.environ.get("JARVIS_REPO_ROOT") or Path(__file__).resolve().parents[1])
 
 # Roots scanned by discover(); override with JARVIS_PROJECT_ROOTS (colon-separated).
-DEFAULT_ROOTS = ("~/Developer", "~/Documents/ai_poc", "~/Documents/Work")
+DEFAULT_ROOTS = ("~/Developer", "~/Projects", "~/code", "~/work")
 MAX_DISCOVER = 40          # sanity ceiling on drafted registry size
 GIT_TIMEOUT = 10           # seconds per git call — a wedged repo must not stall the sweep
 GH_TIMEOUT = 8             # seconds per gh call

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Extra Info.plist keys merged into the bundle by `cargo tauri build`. macOS requires a usage
+  description for the microphone, or getUserMedia / speech input is silently denied and the app
+  never appears under System Settings → Privacy & Security → Microphone.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>JARVIS uses the microphone for voice input (dictation) and the live waveform.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>JARVIS uses speech recognition to transcribe your spoken commands.</string>
+  </dict>
+</plist>

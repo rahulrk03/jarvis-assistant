@@ -1,0 +1,6 @@
+{
+  "projects": [
+    {"name": "my-service", "path": "~/code/my-service", "jira": "PROJ"},
+    {"name": "my-website", "path": "~/code/my-website"}
+  ]
+}

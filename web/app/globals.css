@@ -1,0 +1,336 @@
+@import "tailwindcss";
+
+/* ----------------------------------------------------------------------------------------
+   Claude-faithful theme. Warm paper background, crail/orange accent, calm neutral text.
+   Light + dark follow the system preference, mirroring claude.ai.
+---------------------------------------------------------------------------------------- */
+:root {
+  --bg: #f5f4ee;            /* warm paper */
+  --bg-elevated: #ffffff;
+  --bg-input: #ffffff;
+  --text: #1f1e1d;
+  --text-muted: #6b6a64;
+  --text-faint: #6e6d66; /* ≥4.5:1 on the paper bg — meta text is small text (WCAG AA) */
+  --border: #e6e4dc;
+  --border-strong: #d6d3c8;
+  --accent: #c96442;        /* Claude crail / clay orange */
+  --accent-ink: #ffffff;
+  --user-bubble: #ece9e0;
+  --code-bg: #f0eee6;
+  --tool-bg: #f3f1ea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #262624;
+    --bg-elevated: #30302e;
+    --bg-input: #30302e;
+    --text: #f1efe9;
+    --text-muted: #b3b0a6;
+    --text-faint: #9a978e; /* ≥4.5:1 on the dark bg */
+    --border: #3b3a37;
+    --border-strong: #4a4945;
+    --accent: #d97757;
+    --accent-ink: #1f1e1d;
+    --user-bubble: #3a3936;
+    --code-bg: #1f1e1d;
+    --tool-bg: #2b2a28;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-input: var(--bg-input);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-user-bubble: var(--user-bubble);
+  --color-code-bg: var(--code-bg);
+  --color-tool-bg: var(--tool-bg);
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Blinking caret shown at the tail of streaming text */
+@keyframes caret-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
+.caret {
+  display: inline-block;
+  width: 0.5ch;
+  margin-left: 1px;
+  background: var(--accent);
+  border-radius: 1px;
+  animation: caret-blink 1s step-end infinite;
+}
+
+/* Boot-sequence line reveal — each diagnostic line fades up as it appears */
+@keyframes boot-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.boot-line { animation: boot-in 0.22s ease-out both; }
+
+/* Arc-reactor pulse on the voice button — a concentric ring expanding outward, like a heartbeat.
+   Slow when idle (voice on, at rest), faster while a turn streams. */
+@keyframes arc-pulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+  70%  { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+.arc-idle   { animation: arc-pulse 2.6s ease-out infinite; }
+.arc-active { animation: arc-pulse 1s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .arc-idle, .arc-active { animation: none; }
+}
+
+/* Glitch flash on error cards — one brief (300ms) chromatic-aberration + skew, then settles.
+   Communicates "something broke at the system level" viscerally without being annoying. */
+@keyframes glitch-flash {
+  0%   { filter: none; transform: none; }
+  15%  { filter: hue-rotate(-25deg) saturate(1.6); transform: translateX(-2px) skewX(3deg); }
+  30%  { filter: hue-rotate(20deg) saturate(1.4); transform: translateX(2px) skewX(-2deg); }
+  45%  { filter: hue-rotate(-10deg); transform: translateX(-1px); }
+  100% { filter: none; transform: none; }
+}
+.glitch-flash { animation: glitch-flash 0.3s steps(2, end) 1; }
+@media (prefers-reduced-motion: reduce) { .glitch-flash { animation: none; } }
+
+/* Ambient status — a sweeping accent glow along the top page edge while a turn is working.
+   Idle: hidden. The single visual cue that "something is running" even when scrolled away. */
+@keyframes ambient-sweep { 0% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
+.ambient-working {
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: ambient-sweep 1.4s ease-in-out infinite;
+}
+/* Steady tints for non-working states: error (red) and approval-pending (amber). No sweep —
+   a calm hold so the top edge reads as a status light. */
+.ambient-error { background: linear-gradient(90deg, transparent, #ef4444, transparent); }
+.ambient-approval { background: linear-gradient(90deg, transparent, #f59e0b, transparent); }
+@media (prefers-reduced-motion: reduce) { .ambient-working { animation: none; } }
+
+/* Message entrance — a short slide-up + fade as each message arrives. */
+@keyframes msg-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.msg-enter { animation: msg-enter 0.15s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .msg-enter { animation: none; } }
+
+/* Speaking waveform — animated bars shown while JARVIS is talking (TTS active). */
+@keyframes wave { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.wave-bar { width: 2px; height: 12px; background: currentColor; border-radius: 2px; transform-origin: center; animation: wave 0.9s ease-in-out infinite; }
+.wave-bar:nth-child(2) { animation-delay: 0.15s; }
+.wave-bar:nth-child(3) { animation-delay: 0.3s; }
+.wave-bar:nth-child(4) { animation-delay: 0.45s; }
+@media (prefers-reduced-motion: reduce) { .wave-bar { animation: none; } }
+
+/* Sigil watermark — fades in at a completed response's corner, then fades away. */
+@keyframes sigil-fade { 0% { opacity: 0; } 18% { opacity: 0.22; } 70% { opacity: 0.22; } 100% { opacity: 0; } }
+.sigil-fade { animation: sigil-fade 2.6s ease-in-out both; }
+
+/* "Data incoming" — a brief horizontal scan sweep across a tool result as it decodes. */
+@keyframes data-scan { 0% { transform: translateX(-100%); opacity: 0.9; } 100% { transform: translateX(100%); opacity: 0; } }
+.data-scan { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.data-scan::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 28%, transparent), transparent);
+  animation: data-scan 0.45s ease-out 1;
+}
+
+/* Ambient wireframe grid — barely-there backdrop; pans slowly, intensifies during a run. */
+@keyframes grid-drift { from { background-position: 0 0, 0 0; } to { background-position: 40px 40px, 40px 40px; } }
+.grid-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--accent) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 8%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px;
+  opacity: 0.25; animation: grid-drift 12s linear infinite; transition: opacity 0.6s ease;
+  -webkit-mask-image: radial-gradient(ellipse at center, black, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, black, transparent 78%);
+}
+.grid-bg.active { opacity: 0.5; animation-duration: 5s; }
+
+/* Skill "arming" — a full-width sweep + the new skill name on switch ("suit up"). */
+@keyframes arm-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.arm-overlay { animation: sigil-fade 0.6s ease-out both; }
+.arm-overlay::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
+  animation: arm-sweep 0.6s ease-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sigil-fade, .data-scan::after, .grid-bg, .arm-overlay, .arm-overlay::before { animation: none; }
+}
+
+/* HUD / visor mode — a cool, dark heads-up-display theme: overrides the palette vars to cyan-on-
+   navy and lays faint scan lines over everything. Toggled by the `.hud` class on the chat root. */
+.hud {
+  --bg: #0a0f14; --bg-elevated: #0e1620; --bg-input: #0e1620;
+  --text: #cfe9ff; --text-muted: #7fa8c8; --text-faint: #7396b5; /* ≥4.5:1 on the visor navy */
+  --border: #16242f; --border-strong: #21303c;
+  --accent: #39c2d7; --accent-ink: #04121a;
+  --user-bubble: #13202b; --code-bg: #0b131b; --tool-bg: #0e1822;
+  background: var(--bg); color: var(--text);
+}
+.hud::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 5%, transparent) 0 1px, transparent 1px 3px);
+}
+.hud .prose code, .hud .text-text-muted { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+@media (prefers-reduced-motion: reduce) { .hud::after { background: none; } }
+
+/* Tooltip helper — add `class="tip" data-tip="…"` to any element to show a styled label on
+   hover/focus. Anchored to the element's right edge so header icons never clip off-screen. */
+.tip { position: relative; }
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 240px;
+  white-space: normal;
+  pointer-events: none;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 3px 8px;
+  border-radius: 7px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  z-index: 70;
+}
+.tip:hover::after,
+.tip:focus-visible::after { opacity: 1; transform: translateY(0); }
+/* `.tip-up` anchors the tooltip ABOVE the element — for icons near the bottom edge (the composer). */
+.tip-up::after { top: auto; bottom: calc(100% + 6px); transform: translateY(3px); }
+.tip-up:hover::after,
+.tip-up:focus-visible::after { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .tip::after { transform: none; } }
+
+/* Three-dot "thinking" pulse */
+@keyframes dot-pulse { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.dot { animation: dot-pulse 1.2s infinite both; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Thin, unobtrusive scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ---- Markdown (assistant prose) -------------------------------------------------------- */
+.prose { color: var(--text); line-height: 1.7; font-size: 0.975rem; }
+.prose > *:first-child { margin-top: 0; }
+.prose > *:last-child { margin-bottom: 0; }
+.prose p { margin: 0.75rem 0; }
+.prose h1, .prose h2, .prose h3, .prose h4 { font-weight: 600; line-height: 1.3; margin: 1.4rem 0 0.6rem; }
+.prose h1 { font-size: 1.4rem; }
+.prose h2 { font-size: 1.2rem; }
+.prose h3 { font-size: 1.05rem; }
+.prose ul, .prose ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+.prose li { margin: 0.25rem 0; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.prose strong { font-weight: 650; }
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--code-bg);
+  padding: 0.12em 0.36em;
+  border-radius: 5px;
+}
+.prose pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  margin: 0.85rem 0;
+}
+.prose pre code { background: transparent; padding: 0; font-size: 0.85rem; line-height: 1.55; }
+.prose blockquote {
+  border-left: 3px solid var(--border-strong);
+  padding-left: 0.9rem;
+  color: var(--text-muted);
+  margin: 0.85rem 0;
+}
+.prose table { border-collapse: collapse; margin: 0.85rem 0; display: block; overflow-x: auto; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 0.45rem 0.7rem; text-align: left; }
+.prose th { background: var(--code-bg); font-weight: 600; }
+.prose hr { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+
+/* ---- Unified diff rendering (```diff blocks) ------------------------------------------- */
+.diff-block {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.4rem 0;
+  overflow-x: auto;
+  margin: 0.85rem 0;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.diff-line { padding: 0 0.9rem; white-space: pre; }
+.diff-add  { background: color-mix(in srgb, #2da44e 16%, transparent); color: #1a7f37; }
+.diff-del  { background: color-mix(in srgb, #cf222e 14%, transparent); color: #b42318; }
+.diff-hunk { color: var(--accent); opacity: 0.85; }
+.diff-file { color: var(--text-muted); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .diff-add { color: #4ac26b; }
+  .diff-del { color: #ff7b72; }
+}
+
+/* ops strip — a slow accent sweep drifting across the mission-control readout */
+@keyframes ops-sweep { 0% { left: -20%; } 100% { left: 110%; } }
+.ops-sweep {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 12%, transparent), transparent);
+  animation: ops-sweep 2.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .ops-sweep { animation: none; display: none; } }
+
+/* boot greeting — typewriter reveal with a caret, spoken in step */
+@keyframes boot-type { from { max-width: 0; } to { max-width: 100%; } }
+.boot-type {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  animation: boot-type 1.1s steps(34, end) both;
+}
+@media (prefers-reduced-motion: reduce) { .boot-type { animation: none; } }
+
+/* Keyboard focus — one consistent, visible ring everywhere (components with their own
+   focus treatment layer on top; mouse/touch users never see this). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* Text entry signals focus via caret + its container's focus-within border. Browsers treat
+   focused text fields as always :focus-visible, so without this carve-out the ring above
+   lands on every click into the composer (this rule is unlayered, so it beats Tailwind's
+   focus:outline-none utility). */
+textarea:focus-visible,
+input:focus-visible,
+[contenteditable]:focus-visible {
+  outline: none;
+}

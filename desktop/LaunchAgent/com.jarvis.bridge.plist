@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The JARVIS bridge as a managed daemon. RunAtLoad + KeepAlive so it starts at login and stays up
+  (relaunched if it dies) — it must be its OWN agent, because a bridge spawned by the one-shot
+  desktop launcher gets reaped by launchd when that launcher exits.
+
+  Placeholders (__…__) are filled by install-login-item.sh. Must live outside ~/Documents (TCC).
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.jarvis.bridge</string>
+    <key>ProgramArguments</key>
+    <array>
+      <string>__VENV_UVICORN__</string>
+      <string>runner.server:app</string>
+      <string>--port</string>
+      <string>8000</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>__JARVIS_REPO__</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>EnvironmentVariables</key>
+    <dict>
+      <key>PATH</key>
+      <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/jarvis-bridge.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/jarvis-bridge.log</string>
+  </dict>
+</plist>

@@ -1,0 +1,14 @@
+# Rust / Tauri build output
+src-tauri/target/
+.build/
+
+# Frozen bridge binary (built locally via scripts/build-bridge-sidecar.sh)
+src-tauri/binaries/jarvis-bridge*
+
+# Mobile icon variants (this is a macOS desktop app — regenerate with `cargo tauri icon` if needed)
+src-tauri/icons/android/
+src-tauri/icons/ios/
+# (icon.icns / icon.png / size PNGs ARE committed so the app builds from a clean clone)
+
+# Tauri-generated schemas (regenerated on build)
+src-tauri/gen/

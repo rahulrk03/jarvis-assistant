@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none">
+  <!-- Jarvis arc-reactor mark — accent crail/orange, sized for the browser tab -->
+  <circle cx="12" cy="12" r="9.3" stroke="#c96442" stroke-width="1.6" opacity="0.55"/>
+  <g stroke="#c96442" stroke-width="1.7" stroke-linecap="round">
+    <line x1="12" y1="2.8" x2="12" y2="5.4"/>
+    <line x1="12" y1="18.6" x2="12" y2="21.2"/>
+    <line x1="2.8" y1="12" x2="5.4" y2="12"/>
+    <line x1="18.6" y1="12" x2="21.2" y2="12"/>
+  </g>
+  <circle cx="12" cy="12" r="5" stroke="#c96442" stroke-width="1.8"/>
+  <circle cx="12" cy="12" r="2.6" fill="#c96442"/>
+</svg>

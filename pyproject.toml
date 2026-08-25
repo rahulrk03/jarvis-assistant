@@ -1,0 +1,31 @@
+[project]
+name = "jarvis-assistant"
+version = "0.1.0"
+description = "Jarvis — a local-first personal AI assistant on the Claude Agent SDK: skills, voice, memory, overnight work."
+requires-python = ">=3.12"
+dependencies = [
+    "claude-agent-sdk>=0.2.109",   # verified against this version
+    "python-dotenv",      # load .env for local runs (subscription token / API key)
+    "httpx",              # Jira ticket watcher (optional integration)
+    "pypdf",              # extract text from attached PDF docs
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+web = ["fastapi", "uvicorn[standard]"]   # SSE bridge for the Next.js chat UI (runner/server.py)
+
+[project.scripts]
+jarvis-chat = "runner.chat:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# Import package is `runner/`, which doesn't match the distribution name; tell hatchling.
+packages = ["runner"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]          # import `runner` without installing the package
+addopts = "-q"

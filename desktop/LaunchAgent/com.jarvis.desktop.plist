@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  JARVIS at macOS login. When you log in (enter your Mac password), launchd runs the launcher,
+  which starts the bridge and opens Jarvis.app → boot sequence → spoken morning brief.
+
+  Install (rewrites the placeholder paths to this machine):
+      ./desktop/scripts/install-login-item.sh
+  or manually:
+      cp desktop/LaunchAgent/com.jarvis.desktop.plist ~/Library/LaunchAgents/
+      launchctl load -w ~/Library/LaunchAgents/com.jarvis.desktop.plist
+  Remove:  launchctl unload -w ~/Library/LaunchAgents/com.jarvis.desktop.plist
+
+  NOTE: __JARVIS_LAUNCHER__ / __HOME__ are placeholders; install-login-item.sh fills in the real
+  absolute paths (launchd needs absolute paths and doesn't expand ~ or env in ProgramArguments).
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.jarvis.desktop</string>
+    <key>ProgramArguments</key>
+    <array>
+      <string>__JARVIS_LAUNCHER__</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <false/>
+    <key>ProcessType</key>
+    <string>Interactive</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+      <key>PATH</key>
+      <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+      <key>JARVIS_REPO</key>
+      <string>__JARVIS_REPO__</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/jarvis-login.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/jarvis-login.log</string>
+  </dict>
+</plist>

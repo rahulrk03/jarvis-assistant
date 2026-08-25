@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Jarvis",
+  "version": "0.1.0",
+  "identifier": "com.jarvis.desktop",
+  "build": {
+    "frontendDist": "../../web/out",
+    "devUrl": "http://localhost:8000",
+    "beforeDevCommand": "",
+    "beforeBuildCommand": "cd \"$(git rev-parse --show-toplevel)/web\" && STATIC_EXPORT=1 npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Jarvis",
+        "label": "main",
+        "url": "http://localhost:8000",
+        "width": 1040,
+        "height": 780,
+        "minWidth": 720,
+        "minHeight": 560,
+        "resizable": true,
+        "fullscreen": false,
+        "titleBarStyle": "Overlay",
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["jarvis"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "icon": ["icons/icon.icns", "icons/icon.png"],
+    "category": "Productivity",
+    "shortDescription": "Personal JARVIS assistant",
+    "longDescription": "A native macOS shell for JARVIS: lives in the menu bar and opens the assistant (boot sequence → morning briefing) on login. Launches the local bridge when JARVIS_BRIDGE_CMD is set.",
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    }
+  }
+}

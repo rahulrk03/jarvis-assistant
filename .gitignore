@@ -1,0 +1,26 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.cdk.out/
+cdk.out/
+/work/
+# investigation artifacts pulled at runtime, never committed
+*.parquet
+*_backup_*.json
+
+# Machine-written state — mutates on every run; lives on disk (and in the S3 memory sync),
+# never in git (a perpetually dirty tree + guaranteed merge conflicts between boxes).
+memory/knowledge_graph.json
+memory/run_log.md
+jarvis-apply-audit.log
+memory/consolidated.md
+memory/taste.md
+node_modules/
+web/.next/
+web/out/
+desktop/src-tauri/target/
+desktop/src-tauri/binaries/
+.pytest_cache/
+.DS_Store

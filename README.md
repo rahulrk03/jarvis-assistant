@@ -98,6 +98,7 @@ The important ones:
 
 ## Documentation
 
+- [CAPABILITIES.md](CAPABILITIES.md) — what it can do, who it's for, and where to take it
 - [ONBOARDING.md](ONBOARDING.md) — register your repos: the estate, Jira mapping, PR access, multi-repo examples
 - [SETUP.md](SETUP.md) — full install: bridge, UI, desktop app, voice, scheduler, launchd
 - [SKILLS.md](SKILLS.md) — the skill system: SKILL.md format, Profiles, safety fields, examples
